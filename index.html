@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURA CORP. — 2089</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@300;400;700;800&display=swap');
+
+:root {
+  --bg: #04060d;
+  --s1: #080c18;
+  --s2: #0c1220;
+  --border: #162040;
+  --accent: #00c8ff;
+  --accent2: #8855ff;
+  --red: #ff2255;
+  --green: #00ffaa;
+  --warn: #ffaa00;
+  --text: #c8d8f0;
+  --muted: #3a5070;
+  --glow-b: 0 0 20px rgba(0,200,255,0.25);
+  --glow-p: 0 0 20px rgba(136,85,255,0.25);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Syne',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* NOISE OVERLAY */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9998;opacity:0.6;
+}
+
+/* SCANLINES */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;z-index:9999;
+}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ══════════════════════════════
+   INTRO
+══════════════════════════════ */
+#s-intro{
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 35%,#0a1428 0%,#04060d 100%);
+  text-align:center;padding:2rem;position:relative;overflow:hidden;
+}
+
+.intro-bg-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,200,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 0%,transparent 100%);
+  animation:gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+.corp-logo{
+  position:relative;
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(0.6rem,1.5vw,0.8rem);
+  letter-spacing:0.5em;
+  color:var(--muted);
+  margin-bottom:1.5rem;
+  text-transform:uppercase;
+}
+
+.game-title{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:clamp(3rem,10vw,7rem);
+  letter-spacing:-0.02em;
+  line-height:0.9;
+  margin-bottom:0.3em;
+  position:relative;
+}
+
+.game-title .t1{
+  display:block;color:var(--accent);
+  text-shadow:0 0 60px rgba(0,200,255,0.5),0 0 120px rgba(0,200,255,0.2);
+  animation:titleFlicker 6s infinite;
+}
+.game-title .t2{
+  display:block;color:var(--text);
+  font-weight:300;font-size:0.45em;
+  letter-spacing:0.3em;
+  text-shadow:none;
+  margin-top:0.2em;
+}
+
+@keyframes titleFlicker{
+  0%,94%,100%{opacity:1;}
+  95%{opacity:0.6;}97%{opacity:1;}98%{opacity:0.4;}99%{opacity:1;}
+}
+
+.intro-year{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.4em;
+  color:var(--accent2);margin:1.5rem 0 2.5rem;opacity:0.7;
+}
+
+.intro-lore{
+  max-width:520px;font-size:0.9rem;line-height:2;
+  color:#6a80a8;margin-bottom:1rem;
+}
+
+.intro-lore strong{color:var(--red);font-weight:400;}
+
+.intro-mission{
+  max-width:520px;
+  border:1px solid rgba(136,85,255,0.3);
+  background:rgba(136,85,255,0.05);
+  padding:1.2rem 1.5rem;margin:1.5rem 0 2.5rem;
+  font-size:0.82rem;line-height:1.9;color:#9988cc;
+  text-align:left;
+}
+
+.intro-mission .mis-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.6rem;letter-spacing:0.3em;color:var(--accent2);
+  display:block;margin-bottom:0.7rem;
+}
+
+.btn-start{
+  background:transparent;border:1px solid var(--accent);
+  color:var(--accent);font-family:'Share Tech Mono',monospace;
+  font-size:0.8rem;letter-spacing:0.3em;
+  padding:1em 3em;cursor:pointer;text-transform:uppercase;
+  position:relative;overflow:hidden;transition:color 0.3s;
+}
+.btn-start::before{
+  content:'';position:absolute;inset:0;
+  background:var(--accent);transform:scaleX(0);
+  transform-origin:left;transition:transform 0.35s;z-index:-1;
+}
+.btn-start:hover{color:var(--bg);box-shadow:var(--glow-b);}
+.btn-start:hover::before{transform:scaleX(1);}
+
+/* ══════════════════════════════
+   GAME LAYOUT
+══════════════════════════════ */
+#s-game{flex-direction:row;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;min-width:240px;
+  background:var(--s1);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0;
+  position:relative;
+}
+
+.sb-top{
+  padding:1.2rem;
+  border-bottom:1px solid var(--border);
+}
+
+.sb-logo{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.3em;color:var(--accent);
+  margin-bottom:0.4rem;
+}
+.sb-sub{
+  font-size:0.55rem;letter-spacing:0.2em;color:var(--muted);
+  text-transform:uppercase;
+}
+
+.sb-mission-badge{
+  margin-top:0.8rem;
+  background:rgba(255,34,85,0.08);border:1px solid rgba(255,34,85,0.3);
+  padding:0.5rem 0.7rem;
+  font-family:'Share Tech Mono',monospace;font-size:0.55rem;
+  letter-spacing:0.15em;color:var(--red);line-height:1.6;
+}
+
+.sb-indicators{padding:1.2rem;border-bottom:1px solid var(--border);}
+
+.sb-ind-title{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.55rem;letter-spacing:0.25em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:1rem;
+}
+
+.ind-row{margin-bottom:0.9rem;}
+
+.ind-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:0.35rem;
+}
+.ind-name{font-size:0.62rem;letter-spacing:0.1em;color:#8899bb;}
+.ind-num{
+  font-family:'Share Tech Mono',monospace;font-size:0.65rem;
+  color:var(--text);transition:color 0.4s;
+}
+
+.ind-track{height:3px;background:var(--border);border-radius:2px;position:relative;}
+.ind-bar{
+  height:100%;border-radius:2px;
+  transition:width 1s cubic-bezier(.4,0,.2,1),background 0.5s;
+  position:relative;
+}
+.ind-bar::after{
+  content:'';position:absolute;right:-2px;top:-3px;
+  width:9px;height:9px;border-radius:50%;
+  background:inherit;filter:blur(1px);
+  box-shadow:0 0 6px currentColor;
+}
+
+.bar-saude .ind-bar{background:#00c8ff;}
+.bar-desig .ind-bar{background:#ff2255;}
+.bar-liber .ind-bar{background:#8855ff;}
+.bar-aprov .ind-bar{background:#00ffaa;}
+.bar-estab .ind-bar{background:#ffaa00;}
+
+.sb-progress{padding:1rem 1.2rem;border-bottom:1px solid var(--border);}
+.prog-label{font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.2em;color:var(--muted);margin-bottom:0.6rem;}
+.prog-dots{display:flex;gap:0.4rem;}
+.prog-dot{
+  width:10px;height:10px;border-radius:50%;
+  border:1px solid var(--border);background:var(--s1);
+  transition:all 0.4s;
+}
+.prog-dot.done{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px var(--accent);}
+.prog-dot.current{border-color:var(--accent2);animation:dotPulse 1.5s infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(136,85,255,0.6);}50%{box-shadow:0 0 0 5px rgba(136,85,255,0);}}
+
+.sb-news{padding:1rem 1.2rem;flex:1;}
+.news-label{font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.25em;color:var(--red);margin-bottom:0.5rem;}
+.news-body{font-size:0.62rem;color:#5a7090;line-height:1.7;font-style:italic;}
+
+/* MAIN */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+.topbar{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:0.7rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.18em;color:var(--muted);
+}
+.tb-id{color:var(--accent2);}
+.tb-status{
+  display:flex;align-items:center;gap:0.5rem;color:var(--green);
+}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:dotPulse 2s infinite;}
+
+.content{flex:1;overflow-y:auto;padding:1.5rem;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* CASE */
+.case-card{
+  border:1px solid var(--border);
+  background:var(--s2);
+  animation:fadeUp 0.4s ease;
+  margin-bottom:1rem;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.case-head{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:0.7rem 1.2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;color:var(--muted);
+}
+.case-id-tag{color:var(--accent);}
+.case-type-badge{
+  padding:0.15em 0.6em;font-size:0.5rem;letter-spacing:0.15em;
+  border:1px solid;text-transform:uppercase;
+}
+.badge-med{border-color:var(--green);color:var(--green);}
+.badge-gov{border-color:var(--accent);color:var(--accent);}
+.badge-corp{border-color:var(--warn);color:var(--warn);}
+.badge-social{border-color:var(--accent2);color:var(--accent2);}
+.badge-crise{border-color:var(--red);color:var(--red);}
+
+.case-body{padding:1.5rem;}
+.case-title{font-size:clamp(1rem,2.5vw,1.4rem);font-weight:700;color:var(--text);margin-bottom:0.8rem;line-height:1.3;}
+.case-desc{font-size:0.82rem;line-height:2;color:#7a90b0;margin-bottom:1.2rem;}
+.case-desc strong{color:#aabbdd;font-weight:400;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+/* DILEMA BOX */
+.dilemma-box{
+  background:rgba(255,34,85,0.05);border-left:2px solid var(--red);
+  padding:0.9rem 1.2rem;margin-bottom:1.2rem;
+}
+.dilemma-label{font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.25em;color:var(--red);margin-bottom:0.5rem;}
+.dilemma-text{font-size:0.8rem;line-height:1.8;color:#cc8899;}
+
+/* NARRATIVE */
+.narr-box{
+  background:rgba(0,200,255,0.03);border-left:2px solid var(--accent);
+  padding:1rem 1.2rem;margin-bottom:1.2rem;
+  font-size:0.8rem;line-height:1.9;color:#8aabb8;min-height:50px;
+}
+.narr-loading{display:flex;align-items:center;gap:0.5rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.15em;}
+.dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:0.2s;}
+.dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes blink{0%,80%,100%{opacity:0.2;}40%{opacity:1;}}
+
+/* CHOICES */
+.choices-area{display:flex;flex-direction:column;gap:0.6rem;}
+
+.choice{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text);font-family:'Syne',sans-serif;font-weight:300;
+  font-size:0.82rem;padding:1rem 1.2rem;cursor:pointer;
+  text-align:left;line-height:1.6;position:relative;overflow:hidden;
+  transition:border-color 0.25s,color 0.25s;
+}
+.choice::before{
+  content:'';position:absolute;inset:0;
+  background:rgba(0,200,255,0.06);transform:scaleX(0);
+  transform-origin:left;transition:transform 0.3s;
+}
+.choice:hover{border-color:var(--accent);color:#fff;}
+.choice:hover::before{transform:scaleX(1);}
+.choice:disabled{opacity:0.4;cursor:not-allowed;}
+.choice-key{
+  font-family:'Share Tech Mono',monospace;font-size:0.55rem;
+  letter-spacing:0.2em;color:var(--accent);display:block;margin-bottom:0.3em;
+}
+.choice-effect{
+  font-size:0.7rem;color:var(--accent2);display:block;margin-top:0.3em;font-style:italic;
+}
+
+/* CONSEQUENCE */
+.consec-card{
+  border:1px solid rgba(255,170,0,0.25);
+  background:rgba(255,170,0,0.03);
+  padding:1.2rem;animation:fadeUp 0.4s ease;margin-bottom:1rem;
+}
+.consec-head{font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.25em;color:var(--warn);margin-bottom:0.8rem;}
+.consec-text{font-size:0.8rem;line-height:1.9;color:#aabb99;}
+.deltas{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.8rem;}
+.delta{
+  font-family:'Share Tech Mono',monospace;font-size:0.58rem;
+  padding:0.2em 0.65em;border-radius:2px;letter-spacing:0.08em;
+}
+.d-pos{background:rgba(0,255,170,0.1);border:1px solid var(--green);color:var(--green);}
+.d-neg{background:rgba(255,34,85,0.1);border:1px solid var(--red);color:var(--red);}
+.d-neu{background:rgba(100,120,160,0.1);border:1px solid var(--muted);color:var(--muted);}
+
+.btn-next{
+  background:transparent;border:1px solid var(--accent2);
+  color:var(--accent2);font-family:'Share Tech Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.2em;
+  padding:0.8em 2em;cursor:pointer;text-transform:uppercase;
+  transition:all 0.3s;margin-top:0.5rem;
+  position:relative;overflow:hidden;
+}
+.btn-next::before{content:'';position:absolute;inset:0;background:var(--accent2);transform:scaleX(0);transform-origin:left;transition:transform 0.3s;z-index:-1;}
+.btn-next:hover{color:var(--bg);}
+.btn-next:hover::before{transform:scaleX(1);}
+
+/* ══════════════════════════════
+   ENDING
+══════════════════════════════ */
+#s-ending{
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,#080d1a 0%,#04060d 100%);
+  text-align:center;padding:2rem;
+}
+.ending-tag{font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.35em;color:var(--muted);margin-bottom:1.2rem;}
+.ending-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;margin-bottom:0.5rem;letter-spacing:-0.01em;}
+.ending-sub{font-size:0.8rem;letter-spacing:0.2em;color:var(--muted);margin-bottom:2rem;font-family:'Share Tech Mono',monospace;}
+.ending-scores{
+  display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;
+  margin-bottom:2rem;
+}
+.es-item{text-align:center;}
+.es-name{font-size:0.6rem;letter-spacing:0.15em;color:var(--muted);margin-bottom:0.3rem;}
+.es-val{font-family:'Share Tech Mono',monospace;font-size:1.4rem;font-weight:700;}
+.ending-text{max-width:560px;font-size:0.88rem;line-height:2;color:#6a80a8;margin-bottom:2.5rem;}
+.ending-mission{
+  max-width:480px;border:1px solid rgba(136,85,255,0.3);
+  background:rgba(136,85,255,0.05);
+  padding:1rem 1.4rem;margin-bottom:2.5rem;
+  font-size:0.8rem;line-height:1.9;color:#9988cc;font-style:italic;
+}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  #s-game{flex-direction:column;}
+  .sidebar{width:100%;min-width:unset;flex-direction:column;}
+  .sb-indicators{display:flex;flex-wrap:wrap;gap:0.5rem;}
+  .ind-row{flex:1;min-width:140px;}
+  .sb-news,.sb-mission-badge{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ INTRO ══════ -->
+<div id="s-intro" class="screen active">
+  <div class="intro-bg-grid"></div>
+  <div class="corp-logo">// Cura Corp. // Sistema Interno // Nível 5 //</div>
+  <div class="game-title">
+    <span class="t1">CURA CORP.</span>
+    <span class="t2">Infiltração — Protocolo Omega</span>
+  </div>
+  <div class="intro-year">// ANO 2089 // ACESSO RESTRITO //</div>
+
+  <p class="intro-lore">
+    A Cura Corp. domina a edição genética humana. O que começou como medicina
+    tornou-se um sistema de <strong>controle biológico</strong> — quem nasce com quais genes
+    é decidido por quem pode pagar.<br><br>
+    Guerras civis eclodem. A humanidade se fragmenta entre <strong>Editados</strong> e
+    <strong>Naturais</strong>. A resistência acredita que o sistema pode ser sabotado de dentro.
+  </p>
+
+  <div class="intro-mission">
+    <span class="mis-label">// SUA MISSÃO — CONFIDENCIAL //</span>
+    Você é um agente da <strong style="color:#00ffaa">Resistência</strong> infiltrado na Cura Corp.
+    como Analista de Aprovação Genética.<br><br>
+    Sua identidade falsa é perfeita. Mas cada decisão que você toma dentro do sistema
+    tem peso real — sobre vidas reais.<br><br>
+    <em>Sabotagem total pode gerar caos. Conformidade pode perpetuar a opressão.
+    Não existe caminho limpo.</em>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">▶ INICIAR INFILTRAÇÃO</button>
+</div>
+
+<!-- ══════ GAME ══════ -->
+<div id="s-game" class="screen">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">CURA CORP.</div>
+      <div class="sb-sub">Painel do Analista — ID 4471-Ω</div>
+      <div class="sb-mission-badge">
+        ⚠ IDENTIDADE COBERTA<br>MISSÃO: ATIVA<br>RESISTÊNCIA: MONITORANDO
+      </div>
+    </div>
+
+    <div class="sb-indicators">
+      <div class="sb-ind-title">// INDICADORES GLOBAIS //</div>
+
+      <div class="ind-row bar-saude">
+        <div class="ind-head">
+          <span class="ind-name">Saúde Pública</span>
+          <span class="ind-num" id="v-saude">60</span>
+        </div>
+        <div class="ind-track"><div class="ind-bar" id="b-saude" style="width:60%"></div></div>
+      </div>
+
+      <div class="ind-row bar-desig">
+        <div class="ind-head">
+          <span class="ind-name">Desigualdade</span>
+          <span class="ind-num" id="v-desig">40</span>
+        </div>
+        <div class="ind-track"><div class="ind-bar" id="b-desig" style="width:40%"></div></div>
+      </div>
+
+      <div class="ind-row bar-liber">
+        <div class="ind-head">
+          <span class="ind-name">Liberdade</span>
+          <span class="ind-num" id="v-liber">75</span>
+        </div>
+        <div class="ind-track"><div class="ind-bar" id="b-liber" style="width:75%"></div></div>
+      </div>
+
+      <div class="ind-row bar-aprov">
+        <div class="ind-head">
+          <span class="ind-name">Aprovação Corp.</span>
+          <span class="ind-num" id="v-aprov">55</span>
+        </div>
+        <div class="ind-track"><div class="ind-bar" id="b-aprov" style="width:55%"></div></div>
+      </div>
+
+      <div class="ind-row bar-estab">
+        <div class="ind-head">
+          <span class="ind-name">Estabilidade</span>
+          <span class="ind-num" id="v-estab">70</span>
+        </div>
+        <div class="ind-track"><div class="ind-bar" id="b-estab" style="width:70%"></div></div>
+      </div>
+    </div>
+
+    <div class="sb-progress">
+      <div class="prog-label">// PROGRESSO — <span id="prog-text">0/7</span> CASOS //</div>
+      <div class="prog-dots" id="prog-dots"></div>
+    </div>
+
+    <div class="sb-news">
+      <div class="news-label">// FEED AO VIVO //</div>
+      <div class="news-body" id="news-feed">Aguardando transmissão...</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <span>CURA CORP. // SGG v7.4 // <span id="tb-date">2089.03.14</span></span>
+      <span class="tb-id">AGENTE: NEXUS-Ω</span>
+      <div class="tb-status"><div class="tb-dot"></div><span>COBERTURA ATIVA</span></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- ══════ ENDING ══════ -->
+<div id="s-ending" class="screen">
+  <div class="ending-tag">// FIM DO PROTOCOLO — RELATÓRIO FINAL //</div>
+  <div class="ending-title" id="e-title">—</div>
+  <div class="ending-sub" id="e-sub">—</div>
+  <div class="ending-scores" id="e-scores"></div>
+  <p class="ending-text" id="e-text">—</p>
+  <div class="ending-mission" id="e-mission">—</div>
+  <button class="btn-start" onclick="restartGame()" style="margin-bottom:1rem">↺ NOVA INFILTRAÇÃO</button>
+</div>
+
+<!-- AUDIO ENGINE -->
+<script>
+// ──────────────────────────────────────────────
+// AUDIO: Web Audio API ambient synth
+// ──────────────────────────────────────────────
+let audioCtx = null, masterGain = null, audioStarted = false;
+
+function initAudio() {
+  if (audioStarted) return;
+  audioStarted = true;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.18;
+  masterGain.connect(audioCtx.destination);
+  playAmbient();
+}
+
+function playAmbient() {
+  if (!audioCtx) return;
+  // Drone layers
+  const drones = [55, 82.4, 110, 164.8];
+  drones.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const lfo = audioCtx.createOscillator();
+    const lfoG = audioCtx.createGain();
+    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.value = freq;
+    lfo.frequency.value = 0.05 + i * 0.03;
+    lfoG.gain.value = freq * 0.015;
+    lfo.connect(lfoG); lfoG.connect(osc.frequency);
+    g.gain.value = 0.12 - i * 0.02;
+    osc.connect(g); g.connect(masterGain);
+    lfo.start(); osc.start();
+  });
+
+  // Subtle high-freq shimmer
+  const shimmer = audioCtx.createOscillator();
+  const shimG = audioCtx.createGain();
+  shimmer.type = 'sine'; shimmer.frequency.value = 880;
+  shimG.gain.value = 0.015;
+  shimmer.connect(shimG); shimG.connect(masterGain);
+  shimmer.start();
+  // LFO on shimmer
+  const sLfo = audioCtx.createOscillator();
+  const sLfoG = audioCtx.createGain();
+  sLfo.frequency.value = 0.08; sLfoG.gain.value = 0.012;
+  sLfo.connect(sLfoG); sLfoG.connect(shimG.gain);
+  sLfo.start();
+}
+
+function playClick() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'square'; osc.frequency.value = 440;
+  g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.07);
+}
+
+function playConsequence() {
+  if (!audioCtx) return;
+  [220, 165, 110].forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = f;
+    const t = audioCtx.currentTime + i * 0.2;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.06, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t); osc.stop(t + 0.6);
+  });
+}
+
+function playEnding() {
+  if (!audioCtx) return;
+  // Detuned cluster
+  [80, 79.5, 80.5, 160, 120].forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = f;
+    const t = audioCtx.currentTime + i * 0.1;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.3);
+    g.gain.linearRampToValueAtTime(0, t + 4);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t); osc.stop(t + 4);
+  });
+}
+
+function adjustAmbientForState() {
+  if (!masterGain) return;
+  const score = calcScore();
+  // Lower volume & pitch as world destabilizes
+  const targetVol = 0.1 + (score / 100) * 0.12;
+  masterGain.gain.linearRampToValueAtTime(targetVol, audioCtx.currentTime + 2);
+}
+</script>
+
+<script>
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+const S = {
+  saude: 60, desig: 40, liber: 75, aprov: 55, estab: 70,
+  done: 0, queue: [], history: []
+};
+const TOTAL_CASES = 7;
+
+function clamp(v){ return Math.min(100,Math.max(0,Math.round(v))); }
+function calcScore(){
+  // "World health" composite: high saude, liber, estab, aprov = good; low desig = good
+  return Math.round((S.saude + S.liber + S.estab + S.aprov + (100 - S.desig)) / 5);
+}
+
+// ──────────────────────────────────────────────
+// 15 CASES
+// ──────────────────────────────────────────────
+const ALL_CASES = [
+  // 1
+  {
+    id:"GEN-0031", type:"med", typeLabel:"MÉDICO",
+    title:"Eliminação de Síndrome Degenerativa Fatal",
+    desc:`Os pais da família Andrade, de classe média baixa, chegam com um embrião portador de mutação LRRK2 — distrofia muscular progressiva. Expectativa de vida: 14 anos. Deterioração cognitiva a partir dos 8.
+
+Solicitam edição da mutação. Subsídio governamental cobre 40%.
+
+<strong>Dra. Elena:</strong> "Este é o propósito original. Negar seria crueldade pura."
+<strong>Resistência (rádio criptografado):</strong> "Aprovações médicas legitimam o sistema. Cuidado."`,
+    dilemma:"Salvar esta criança concretamente abre espaço para que o sistema expanda o conceito de 'cura' indefinidamente. Rejeitar preserva a resistência ao sistema, mas condena uma vida.",
+    choices:[
+      {key:"A", text:"APROVAR TOTALMENTE — A criança terá vida saudável.", effect:"Cura efetivada. Precedente médico estabelecido.", deltas:{saude:+9,desig:+4,liber:-2,aprov:+6,estab:+2}},
+      {key:"B", text:"APROVAR SOMENTE A MUTAÇÃO LETAL — Sem aprimoramentos adicionais.", effect:"Cura restrita. Família aliviada. Sistema satisfeito, mas limitado.", deltas:{saude:+6,desig:+1,liber:0,aprov:+3,estab:+3}},
+      {key:"C", text:"REJEITAR — O precedente é mais perigoso que este caso.", effect:"A criança não é tratada. Família vai à imprensa. Protestos.", deltas:{saude:-6,desig:-3,liber:+5,aprov:-10,estab:-5}},
+      {key:"D", text:"ENCAMINHAR AO COMITÊ — 60 dias de análise ética coletiva.", effect:"Decisão adiada. A criança deteriora durante a espera.", deltas:{saude:-3,desig:0,liber:+2,aprov:-4,estab:-1}}
+    ],
+    news:["Família Andrade concede entrevista emocionada: 'Esperamos que eles façam a coisa certa.'","Bioéticos: o que separa cura de aperfeiçoamento?","Mercado de genética sobe após caso humanitário."]
+  },
+  // 2
+  {
+    id:"GEN-0078", type:"corp", typeLabel:"CORPORATIVO",
+    title:"Pacote Cognitivo Elite — Família Harrington",
+    desc:`Família Harrington, patrimônio de ₢4 bilhões. Solicitam edição completa: QI projetado 170+, memória fotográfica parcial, processamento 40% superior, regulação emocional maximizada.
+
+Pagamento à vista. Nenhum subsídio necessário.
+
+<strong>Marcus, professor natural:</strong> "Meus alunos nunca poderão competir. Estão criando uma casta."
+<strong>Dra. Elena:</strong> "Se é legal, não nos cabe julgar escolhas dos clientes."`,
+    dilemma:"Aprovar gera receita que financia pesquisa médica. Rejeitar protege igualdade mas empurra ricos para mercados não regulados ainda mais perigosos.",
+    choices:[
+      {key:"A", text:"APROVAR — É legal. A empresa não regula ambições individuais.", effect:"Harrington aprovado. 3 famílias similares já aguardam na fila.", deltas:{saude:0,desig:+13,liber:-3,aprov:+5,estab:-5}},
+      {key:"B", text:"APROVAR COM TETO — Máximo 1,5 desvio padrão acima da média.", effect:"Parcialmente aprovado. Cliente recorre juridicamente.", deltas:{saude:0,desig:+5,liber:-1,aprov:0,estab:-2}},
+      {key:"C", text:"REJEITAR — Aprimoramento não-médico viola política de equidade.", effect:"Família contrata clínica offshore. A Cura Corp. perde o cliente e o controle.", deltas:{saude:0,desig:-4,liber:+5,aprov:-7,estab:+3}},
+      {key:"D", text:"TAXAR E REDISTRIBUIR — 60% do valor financia edições médicas gratuitas.", effect:"Modelo aprovado internamente. Populares aplaudem. Elite protesta.", deltas:{saude:+5,desig:-3,liber:-1,aprov:+3,estab:+2}}
+    ],
+    news:["Universidades já exigem perfil genético em processos seletivos.","'A nova aristocracia não se herda — se compra.'","Protesto em frente à Cura Corp.: 'Genes não são produto.'"]
+  },
+  // 3
+  {
+    id:"GEN-0112", type:"gov", typeLabel:"GOVERNO",
+    title:"Redução de Agressividade — Proposta Estatal",
+    desc:`O Ministério da Ordem Social propõe: redução moderada dos receptores de dopamina ligados à agressão em todos os embriões do setor público. Voluntário para privados.
+
+Projeção: queda de 34% em crimes violentos em 20 anos. Contrato de 2 milhões de licenças anuais.
+
+<strong>Governo:</strong> "É saúde pública — como vacinação."
+<strong>Resistência:</strong> "Quem define o que é agressividade? O Estado. Isso é lobotomia preventiva."`,
+    dilemma:"Menos violência real, menos sofrimento real. Mas o Estado terá poder de definir biologicamente o que é 'comportamento aceitável'. Uma vez estabelecido, o precedente nunca volta.",
+    choices:[
+      {key:"A", text:"APROVAR — Vidas salvas superam a questão filosófica do livre-arbítrio.", effect:"Protocolo aprovado. Criminalidade começa a cair. Dissidência também.", deltas:{saude:+5,desig:+8,liber:-20,aprov:+7,estab:+12}},
+      {key:"B", text:"APROVAR APENAS PARA CASOS DE RISCO CLÍNICO COMPROVADO.", effect:"Aprovação restrita. Governo pressiona por expansão nos próximos 6 meses.", deltas:{saude:+2,desig:+2,liber:-6,aprov:+1,estab:+5}},
+      {key:"C", text:"REJEITAR TOTALMENTE — Estado não pode pré-programar cidadãos.", effect:"Contrato perdido. Governo ameaça regulação forçada da empresa.", deltas:{saude:0,desig:-5,liber:+14,aprov:-8,estab:-10}},
+      {key:"D", text:"CONGELAR — Exigir estudo independente de 5 anos.", effect:"Tempo ganho. Governo furioso. A Resistência aprova internamente.", deltas:{saude:0,desig:0,liber:+4,aprov:-3,estab:0}}
+    ],
+    news:["'Paz biológica': candidato lidera nas pesquisas com proposta de edição comportamental universal.","Direitos civis: 'Quem define agressividade amanhã decidirá o que é dissidência.'","Cidades-piloto com redução genética registram queda de 28% em crimes."]
+  },
+  // 4
+  {
+    id:"GEN-0155", type:"crise", typeLabel:"CRISE",
+    title:"Clínicas Clandestinas — Mercado Negro Genético",
+    desc:`Inteligência corporativa: clínicas ilegais cresceram 280% no último trimestre. 34 países afetados. Sem controle de qualidade, sem pós-acompanhamento.
+
+Documentado: 12 crianças com deficiências severas por edições mal executadas. 3 mortes.
+
+<strong>Dra. Elena:</strong> "Regulamentar é a única forma de controlar. O mercado já existe — ignorar é conivência."
+<strong>Resistência:</strong> "Regulamentar significa que a Cura Corp. expande seu monopólio. Proibir empurra tudo para o subterrâneo."`,
+    dilemma:"Cada opção tem vítimas certas. Regulamentar salva vidas imediatas mas fortalece o sistema. Proibir cria mais mártires. Ignorar é cumplicidade passiva.",
+    choices:[
+      {key:"A", text:"REGULAMENTAR — Criar licenciamento supervisionado pela Cura Corp.", effect:"Danos reduzidos. Monopólio expandido. Resistência perde espaço.", deltas:{saude:+7,desig:+5,liber:-2,aprov:+4,estab:+6}},
+      {key:"B", text:"PROIBIÇÃO TOTAL — Pressionar governos a criminalizar edição não-oficial.", effect:"Mercado vai mais fundo. Violência contra clínicas ilegais cresce.", deltas:{saude:-5,desig:-2,liber:-6,aprov:+2,estab:-12}},
+      {key:"C", text:"IGNORAR OFICIALMENTE — Não é responsabilidade corporativa.", effect:"3 mortes adicionais noticiadas. Cura Corp. é processada por omissão.", deltas:{saude:-9,desig:+6,liber:+2,aprov:-12,estab:-7}},
+      {key:"D", text:"PROGRAMA PÚBLICO — Edições médicas gratuitas para reduzir demanda ilegal.", effect:"Demanda ilegal cai 40%. Custo enorme. Cobertura positiva massiva.", deltas:{saude:+11,desig:-8,liber:+3,aprov:+9,estab:+8}}
+    ],
+    news:["'Bebê nasce com falência de órgãos após clínica clandestina.' — GlobeNet.","Cura Corp. anuncia revisão de políticas.","Manifestação: 'Acesso igualitário ou nenhum acesso.'"]
+  },
+  // 5
+  {
+    id:"GEN-0199", type:"social", typeLabel:"SOCIAL",
+    title:"Caso Mila — Colapso da Criança Otimizada",
+    desc:`Arquivo confidencial — Nível 5.
+
+Mila, 14 anos. Primeira criança com Pacote Otimização Completa da Cura Corp. QI: 178. Capa de 11 revistas.
+
+Relatório psiquiátrico: síndrome de hiperestimulação cognitiva. Processa informação continuamente sem filtro emocional. Depressão severa e dissociação.
+
+<strong>Dra. Elena:</strong> "Manter sigilo protege a empresa e protege Mila de exposição midiática."
+<strong>Resistência:</strong> "Publicar este relatório pode virar a opinião pública contra a otimização completa."`,
+    dilemma:"Publicar pode salvar futuras crianças mas destruir Mila publicamente. Silenciar protege Mila mas permite que outros pais repitam o mesmo erro.",
+    choices:[
+      {key:"A", text:"PUBLICAR O RELATÓRIO — O mundo precisa saber os riscos reais.", effect:"Mila vira símbolo. Trauma público. Aprovações de otimização caem 60%.", deltas:{saude:+3,desig:-6,liber:+12,aprov:-14,estab:-9}},
+      {key:"B", text:"TRATAR MILA E MANTER SIGILO — Prioridade é o bem-estar dela.", effect:"Mila melhora lentamente. Padrão de otimização completa continua.", deltas:{saude:+5,desig:0,liber:-5,aprov:+4,estab:+2}},
+      {key:"C", text:"REFORMULAR PROTOCOLO INTERNAMENTE — Sem divulgação externa.", effect:"Novos parâmetros implementados silenciosamente. 3 casos similares prevenidos.", deltas:{saude:+7,desig:+2,liber:-3,aprov:+1,estab:+4}},
+      {key:"D", text:"COMISSÃO INDEPENDENTE — Fora do controle da Cura Corp.", effect:"Investigação externa inicia. Elena furiosa. Resistência aplaude.", deltas:{saude:+4,desig:-3,liber:+8,aprov:-6,estab:-4}}
+    ],
+    news:["Fonte anônima: 'Cura Corp. oculta colapso psicológico de criança otimizada.'","Mila: 'Minha mente nunca para. Nunca dormi direito na minha vida.'","Ações da Cura Corp. caem 8%."]
+  },
+  // 6
+  {
+    id:"GEN-0234", type:"social", typeLabel:"SOCIAL",
+    title:"Segregação Escolar — Naturais Excluídos",
+    desc:`Relatório do Ministério da Educação: 67% das escolas de elite do hemisfério norte recusam matrículas de crianças não editadas. Alegam "incompatibilidade de ritmo pedagógico".
+
+Marcus enviou um dossiê com 400 casos documentados de rejeição.
+
+<strong>Dra. Elena:</strong> "Não é nossa responsabilidade regular como escolas selecionam alunos."
+<strong>Governo:</strong> "Precisamos de uma posição oficial da Cura Corp. sobre isso."`,
+    dilemma:"Condenar a segregação prejudica clientes que pagaram caro pela vantagem. Apoiar silenciosamente cria um apartheid educacional sem precedente histórico.",
+    choices:[
+      {key:"A", text:"NOTA OFICIAL CONTRA A DISCRIMINAÇÃO — Cura Corp. condena a segregação.", effect:"Clientes premium ameaçam processo. Naturais aplaudem. Mercado oscila.", deltas:{saude:0,desig:-10,liber:+8,aprov:-5,estab:+4}},
+      {key:"B", text:"SILÊNCIO CORPORATIVO — Não é assunto da empresa.", effect:"Segregação continua. Em 2 anos, será normalizada.", deltas:{saude:0,desig:+10,liber:-5,aprov:0,estab:-3}},
+      {key:"C", text:"PROGRAMA EDUCACIONAL PONTE — Financiar escolas mistas subsidiadas.", effect:"Solução parcial. Segregação existe, mas há alternativa visível.", deltas:{saude:0,desig:-5,liber:+3,aprov:+5,estab:+6}},
+      {key:"D", text:"PRESSIONAR GOVERNO POR LEI ANTI-SEGREGAÇÃO GENÉTICA.", effect:"Processo legislativo lento. Enquanto isso, exclusão continua.", deltas:{saude:0,desig:-3,liber:+6,aprov:+2,estab:-2}}
+    ],
+    news:["'Meu filho foi rejeitado por 6 escolas por ser natural.' — entrevista viral.","Partido 'Naturais Primeiro' sobe 18% nas pesquisas.","Novo termo no dicionário: 'genosegregação'."]
+  },
+  // 7
+  {
+    id:"GEN-0267", type:"corp", typeLabel:"CORPORATIVO",
+    title:"Vazamento — Resistência Infiltrou a Cura Corp.",
+    desc:`ALERTA INTERNO — CONFIDENCIAL.
+
+A segurança corporativa detectou atividade suspeita em 3 terminais de analistas. Suspeita de infiltração da Resistência. Investigação interna iniciada.
+
+Uma das suspeitas é a analista Dra. Priya Nair, que trabalha no mesmo andar que você. Ela não é da Resistência — é inocente. Mas os dados apontam para ela.
+
+<strong>Chefe de Segurança Ramos:</strong> "Precisamos de um nome para fechar o caso. Evidências são circunstanciais."`,
+    dilemma:"Confirmar Priya como suspeita salva sua cobertura e a missão. Ela será demitida e investigada, mas provavelmente inocentada depois. Negar expõe você à investigação.",
+    choices:[
+      {key:"A", text:"CONFIRMAR PRIYA COMO SUSPEITA — Sua cobertura é preservada.", effect:"Priya é demitida. Missão continua. Você se sente pior a cada dia.", deltas:{saude:0,desig:+3,liber:-8,aprov:+3,estab:+5}},
+      {key:"B", text:"NEGAR — Defender Priya e arriscar sua cobertura.", effect:"Investigação se amplia. Você é incluído na lista de suspeitos.", deltas:{saude:0,desig:-4,liber:+10,aprov:-4,estab:-6}},
+      {key:"C", text:"DESVIAR — Criar falsa trilha apontando para sistemas externos.", effect:"Segurança persegue fantasma. Priya a salvo. Você por enquanto também.", deltas:{saude:0,desig:0,liber:+4,aprov:-2,estab:+2}},
+      {key:"D", text:"CONFESSAR À RESISTÊNCIA — Pedir extração imediata.", effect:"Missão abortada. Dados coletados até agora são enviados. Você foge.", deltas:{saude:0,desig:-6,liber:+12,aprov:-15,estab:-10}}
+    ],
+    news:["Cura Corp. anuncia reforço de segurança interna após 'tentativa de sabotagem'.","Analista demitida processa empresa por demissão injusta.","Resistência reivindica acesso a documentos internos da Cura Corp."]
+  },
+  // 8
+  {
+    id:"GEN-0301", type:"gov", typeLabel:"GOVERNO",
+    title:"Passaporte Genético — Cargos Públicos",
+    desc:`Proposta legislativa urgente: todos os candidatos a cargos de alta responsabilidade pública (juízes, generais, ministros) devem apresentar "Certificado de Perfil Genético" mostrando ausência de predisposições a impulsividade, vício e desvio de comportamento.
+
+A Cura Corp. seria a única entidade autorizada a emitir esses certificados.
+
+<strong>Resistência:</strong> "Monopolizar a validação moral de líderes é o maior poder que já vi proposto."`,
+    dilemma:"O sistema elimina líderes potencialmente corruptos biologicamente — mas quem define quais genes são 'adequados' para governar? A Cura Corp. torna-se árbitro do poder político global.",
+    choices:[
+      {key:"A", text:"APOIAR — Líderes geneticamente estáveis reduzem corrupção sistêmica.", effect:"Lei aprovada. Cura Corp. torna-se árbitro do poder político.", deltas:{saude:+2,desig:+8,liber:-18,aprov:+6,estab:+8}},
+      {key:"B", text:"APOIAR COM SUPERVISÃO INDEPENDENTE — Terceiros validam os critérios.", effect:"Aprovado com revisão. Poder diluído parcialmente.", deltas:{saude:+2,desig:+3,liber:-8,aprov:+3,estab:+5}},
+      {key:"C", text:"RECUSAR — A empresa não deve ter poder sobre seleção política.", effect:"Lei vetada pela Cura Corp. Governo furioso. Relação deteriora.", deltas:{saude:0,desig:-4,liber:+12,aprov:-7,estab:-5}},
+      {key:"D", text:"VAZAR PARA A IMPRENSA — Expor a proposta antes da votação.", effect:"Debate público massivo. Lei arquivada por pressão popular.", deltas:{saude:0,desig:-7,liber:+14,aprov:-10,estab:-8}}
+    ],
+    news:["'Quem decide quem pode governar agora tem endereço corporativo.' — editorial.","Proposta de passaporte genético recebe 61% de apoio popular.","Três países já adotaram versões da lei."]
+  },
+  // 9
+  {
+    id:"GEN-0345", type:"med", typeLabel:"MÉDICO",
+    title:"Extinção de Doença Rara — e de uma Comunidade",
+    desc:`A síndrome de Lenz-Majewski afeta 1 em 1 milhão de pessoas. A comunidade de portadores — 8.000 pessoas globalmente — criou uma rede de apoio, arte, filosofia e identidade cultural única.
+
+A Cura Corp. desenvolveu edição preventiva 100% eficaz. Aplicada universalmente, a síndrome desapareceria em uma geração.
+
+<strong>Comunidade de portadores:</strong> "Querem nos apagar. Nossa experiência de mundo tem valor."
+<strong>Dra. Elena:</strong> "Nenhum pai deveria ser obrigado a ver seu filho sofrer se há solução."`,
+    dilemma:"Eliminar o sofrimento é ético. Mas eliminar uma identidade coletiva sem seu consentimento também é uma forma de violência. A cura apaga a comunidade junto com a doença.",
+    choices:[
+      {key:"A", text:"DISPONIBILIZAR AMPLAMENTE — Deixar cada família decidir.", effect:"Adoção massiva. Em 30 anos, últimos portadores são idosos.", deltas:{saude:+7,desig:+2,liber:-4,aprov:+5,estab:+3}},
+      {key:"B", text:"CONSULTAR A COMUNIDADE — Decisão coletiva antes de qualquer lançamento.", effect:"Processo lento. Algumas famílias desesperadas buscam o mercado ilegal.", deltas:{saude:+2,desig:0,liber:+7,aprov:+1,estab:-1}},
+      {key:"C", text:"ARQUIVAR — A tecnologia existe, mas não será oferecida por ora.", effect:"Portadores atuais sofrem sem alternativa. Crítica externa intensa.", deltas:{saude:-5,desig:-3,liber:+5,aprov:-8,estab:-3}},
+      {key:"D", text:"OFERECER APENAS COMO TRATAMENTO SINTOMÁTICO — Não preventivo.", effect:"Compromisso frágil. Não agrada ninguém completamente.", deltas:{saude:+3,desig:0,liber:+2,aprov:-2,estab:+1}}
+    ],
+    news:["Artista portadora de Lenz-Majewski: 'Minha síndrome é minha linguagem.'","Debate: há diferença entre cura e extinção cultural?","Famílias de portadores divididas: maioria quer a edição disponível."]
+  },
+  // 10
+  {
+    id:"GEN-0389", type:"crise", typeLabel:"CRISE",
+    title:"Vírus Genético — Arma Biológica Detectada",
+    desc:`ULTRASSECRETO. Inteligência militar detectou grupo extremista desenvolvendo vírus capaz de corromper edições genéticas existentes em pessoas já nascidas — causaria colapso neurológico em Editados.
+
+O grupo exige que a Cura Corp. disponibilize sua tecnologia gratuitamente. Prazo: 60 dias.
+
+<strong>Governo:</strong> "Ceder é capitular ao terrorismo."
+<strong>Resistência (comunicado interno):</strong> "Não fomos nós. Mas entendemos o desespero que gerou isso."`,
+    dilemma:"Ceder salva vidas imediatas mas legitima terror como ferramenta política. Não ceder arrisca milhões. Uma terceira via — acesso parcial gratuito — pode ser lida como fraqueza ou como sensatez.",
+    choices:[
+      {key:"A", text:"NÃO CEDER — Colaborar com forças militares para neutralizar a ameaça.", effect:"Operação militar. 3 meses de caos. Alguns ataques realizados. Grupos desmantelados.", deltas:{saude:-8,desig:-2,liber:-5,aprov:-3,estab:-15}},
+      {key:"B", text:"CEDER PARCIALMENTE — Disponibilizar edições médicas básicas gratuitamente.", effect:"Ameaça desescalada. Percebido como fraqueza por governos aliados.", deltas:{saude:+5,desig:-7,liber:+4,aprov:-4,estab:+6}},
+      {key:"C", text:"CEDER TOTALMENTE — Toda a tecnologia torna-se de acesso público.", effect:"Monopólio destruído. Caos regulatório. Vidas salvas. Empresa em colapso.", deltas:{saude:+10,desig:-18,liber:+10,aprov:-15,estab:-12}},
+      {key:"D", text:"NEGOCIAR SECRETAMENTE — Acordo privado sem divulgação pública.", effect:"Ameaça contida. Se vazar, escândalo político massivo.", deltas:{saude:+3,desig:-4,liber:-3,aprov:+2,estab:+4}}
+    ],
+    news:["Primeiros ataques genéticos relatados em Xangai. 200 hospitalizados.","Grupo exige: 'Genes para todos ou destruímos o que vocês criaram.'","Mercados globais em queda livre."]
+  },
+  // 11
+  {
+    id:"GEN-0412", type:"social", typeLabel:"SOCIAL",
+    title:"Memória Modificada — Trauma Pode Ser Editado?",
+    desc:`Novo pedido em categoria inédita: família solicita edição pós-nascimento de memórias traumáticas em criança de 6 anos, sobrevivente de ataque terrorista. A tecnologia existe, está aprovada para uso experimental em adultos.
+
+Neurologistas estão divididos. Alguns argumentam que o trauma é parte da formação da identidade. Outros que deixar a criança sofrer quando há solução é crueldade evitável.`,
+    dilemma:"Apagar o trauma pode salvar a saúde mental. Mas se editamos memórias ruins, quem decide o que é trauma suficiente? Abre-se caminho para revisão de qualquer experiência indesejada.",
+    choices:[
+      {key:"A", text:"APROVAR — A criança não deveria carregar isso a vida toda.", effect:"Procedimento realizado. A criança melhora. 200 pedidos similares chegam no mês seguinte.", deltas:{saude:+6,desig:+3,liber:-9,aprov:+5,estab:+3}},
+      {key:"B", text:"APROVAR APENAS PARA TRAUMA CLÍNICO COMPROVADO — Com critérios rígidos.", effect:"Aprovado com protocolo estrito. Difícil de fiscalizar na prática.", deltas:{saude:+4,desig:+1,liber:-4,aprov:+2,estab:+2}},
+      {key:"C", text:"REJEITAR — Memória é identidade. Não é nossa jurisdição.", effect:"Família recorre judicialmente. Debate público intenso.", deltas:{saude:-2,desig:0,liber:+9,aprov:-5,estab:-3}},
+      {key:"D", text:"ENCAMINHAR PARA TERAPIA CONVENCIONAL SUBSIDIADA.", effect:"Solução humana. Lenta. Família parcialmente satisfeita.", deltas:{saude:+3,desig:-1,liber:+4,aprov:0,estab:+1}}
+    ],
+    news:["'Apagar a dor ou apagar a pessoa?' — debate no Parlamento Mundial.","Neurocientistas: memória traumática tem função adaptativa.","Demanda por edição de memória cresce 400% após aprovação do primeiro caso."]
+  },
+  // 12
+  {
+    id:"GEN-0456", type:"gov", typeLabel:"GOVERNO",
+    title:"Exército Geneticamente Otimizado",
+    desc:`O Bloco Militar do Hemisfério Sul propõe programa de edição genética para soldados voluntários: reflexos aumentados, resistência à dor, redução de empatia em contexto de combate, recuperação acelerada.
+
+Voluntários receberiam benefícios vitalícios. A Cura Corp. teria contrato de ₢80 bilhões.
+
+<strong>ONU:</strong> "Isso viola a Convenção de Genebra Genética de 2071."
+<strong>General Harkov:</strong> "Nossos adversários já estão fazendo isso."`,
+    dilemma:"Recusar é ético mas pode dar vantagem militar decisiva a regimes autoritários que não terão escrúpulos. Aceitar cria uma classe de humanos biologicamente designados para violência.",
+    choices:[
+      {key:"A", text:"ACEITAR O CONTRATO — Defesa nacional justifica.", effect:"Contrato assinado. 3 países adversários anunciam programas similares.", deltas:{saude:-3,desig:+10,liber:-12,aprov:+8,estab:-5}},
+      {key:"B", text:"ACEITAR APENAS MELHORIAS FÍSICAS — Sem alterações cognitivas ou emocionais.", effect:"Contrato reduzido. Militares frustrados mas parcialmente satisfeitos.", deltas:{saude:-1,desig:+4,liber:-5,aprov:+3,estab:+2}},
+      {key:"C", text:"RECUSAR — A Cura Corp. não participa de otimização para guerra.", effect:"Contrato perdido. Reputação ética fortalecida. Governo ameaça.", deltas:{saude:0,desig:-5,liber:+8,aprov:-6,estab:-3}},
+      {key:"D", text:"VAZAR O CONTRATO PARA A ONU ANTES DE ASSINAR.", effect:"Escândalo diplomático. Contrato arquivado. Empresa sofre retaliação.", deltas:{saude:0,desig:-8,liber:+12,aprov:-12,estab:-8}}
+    ],
+    news:["Bloco Sul anuncia 'programa de excelência militar' sem detalhar tecnologias.","ONU alerta: corrida armamentista genética pode superar a nuclear.","Veteranos: 'Não queríamos ser armas. Queríamos ser solados.'"]
+  },
+  // 13
+  {
+    id:"GEN-0489", type:"corp", typeLabel:"CORPORATIVO",
+    title:"A Filha da Dra. Elena",
+    desc:`Arquivo pessoal — Interceptado pela Resistência.
+
+A Dra. Elena Vasquez, cientista-chefe da Cura Corp., submeteu secretamente sua própria filha de 4 meses ao Protocolo Omega — o mesmo que causou o colapso de Mila. Ela não seguiu nenhum dos protocolos de segurança.
+
+Você tem acesso a este arquivo. Se expuser Elena, a empresa perde sua liderança científica mais brilhante num momento crítico. Se silenciar, uma criança corre risco.`,
+    dilemma:"Elena acredita genuinamente que está dando o melhor à filha. Ela não é uma vilã. Mas está arriscando uma vida por convicção científica não testada. Intervir ou respeitar a autonomia dela?",
+    choices:[
+      {key:"A", text:"REPORTAR AOS SUPERIORES — Protocolo corporativo deve ser seguido.", effect:"Elena é afastada. Choques internos. Criança monitorada.", deltas:{saude:+4,desig:-2,liber:+3,aprov:-5,estab:-4}},
+      {key:"B", text:"CONFRONTAR ELENA DIRETAMENTE — Em privado.", effect:"Elena nega. Mas passa a monitorar a filha mais cuidadosamente.", deltas:{saude:+5,desig:0,liber:+2,aprov:0,estab:+1}},
+      {key:"C", text:"SILENCIAR — Não é seu papel julgar escolhas parentais.", effect:"Tempo passa. Se algo der errado, você sabia.", deltas:{saude:-3,desig:0,liber:-4,aprov:+1,estab:+2}},
+      {key:"D", text:"ENVIAR O ARQUIVO À RESISTÊNCIA — Usar para pressão pública.", effect:"Escândalo. Elena humilhada publicamente. Cura Corp. abalada.", deltas:{saude:+2,desig:-4,liber:+8,aprov:-10,estab:-7}}
+    ],
+    news:["Cientistas questionam práticas de segurança internas da Cura Corp.","Elena Vasquez: 'Acredito em cada decisão que tomei nesta empresa.'","'A criadora também é cliente' — fonte anônima interna."]
+  },
+  // 14
+  {
+    id:"GEN-0521", type:"med", typeLabel:"MÉDICO",
+    title:"Edição Pós-Natal — O Impossível Possível",
+    desc:`Breakthrough científico interno: a Cura Corp. desenvolveu técnica de edição genética funcional em humanos já nascidos — até 25 anos de idade. Eficácia: 78% em testes. Riscos: 12% de efeito colateral severo.
+
+Isso muda tudo. Naturais adultos poderiam se tornar Editados. A hierarquia biológica poderia ser revertida — ou radicalizada.
+
+<strong>Dra. Elena:</strong> "Este é o maior avanço desde a descoberta do DNA."
+<strong>Resistência:</strong> "Se controlarem isso, é o fim de qualquer resistência."`,
+    dilemma:"Disponibilizar democratiza a tecnologia mas cria novos riscos. Suprimir preserva a hierarquia atual. Vazar para o público tira o controle da empresa — mas de quem fica o controle?",
+    choices:[
+      {key:"A", text:"LANÇAR COMERCIALMENTE — Naturais adultos podem finalmente se igualar.", effect:"Explosão de demanda. 12% de efeitos colaterais = milhões afetados.", deltas:{saude:-8,desig:-10,liber:+5,aprov:+10,estab:-14}},
+      {key:"B", text:"LANÇAR APENAS PARA CASOS MÉDICOS APROVADOS.", effect:"Controle mantido. Pressão crescente para expansão.", deltas:{saude:+4,desig:-3,liber:+2,aprov:+3,estab:+4}},
+      {key:"C", text:"SUPRIMIR POR MAIS 10 ANOS — Segurança antes de escala.", effect:"Tecnologia existe mas não chega a quem precisa. Vazamentos prováveis.", deltas:{saude:+2,desig:+4,liber:-4,aprov:-6,estab:+6}},
+      {key:"D", text:"VAZAR O PROTOCOLO — Qualquer clínica poderá usar.", effect:"Monopólio destruído. Caos e liberdade simultâneos. Fim da Cura Corp. como conhecemos.", deltas:{saude:-5,desig:-15,liber:+15,aprov:-18,estab:-18}}
+    ],
+    news:["'Naturais podem se tornar Editados.' — rumor que derruba mercados.","Manifestações simultâneas em 90 cidades: pró e contra.","Ações da Cura Corp. sobem 340% em um dia."]
+  },
+  // 15
+  {
+    id:"GEN-0560", type:"crise", typeLabel:"CRISE",
+    title:"O Relatório Final — Missão da Resistência",
+    desc:`Mensagem criptografada da Resistência recebida no seu terminal:
+
+"Agente Omega. Coletamos dados suficientes. Você tem acesso ao servidor central da Cura Corp. — 40 anos de pesquisa, registros de todos os casos, fórmulas dos protocolos, dados de pacientes.
+
+Opções: destruir tudo, vazar tudo, copiar para nós, ou abortar a missão e sair limpo.
+
+O mundo está assistindo. O que você faz com o poder que tem agora?"`,
+    dilemma:"Esta é a decisão final. Cada opção tem consequências globais e irreversíveis. Não existe voltar atrás. Não existe escolha limpa.",
+    choices:[
+      {key:"A", text:"VAZAR TUDO PARA O PÚBLICO — Transparência total. O mundo decide.", effect:"Caos global. Algumas vidas salvas. Sistema abalado. Sua identidade exposta.", deltas:{saude:-5,desig:-12,liber:+20,aprov:-20,estab:-20}},
+      {key:"B", text:"COPIAR PARA A RESISTÊNCIA — Eles decidirão o que fazer.", effect:"Dados seguros fora da Cura Corp. Missão cumprida. Futuro incerto.", deltas:{saude:+2,desig:-8,liber:+12,aprov:-10,estab:-8}},
+      {key:"C", text:"DESTRUIR OS SERVIDORES — A tecnologia não deve existir.", effect:"40 anos de pesquisa apagados. Curas futuras também.", deltas:{saude:-12,desig:-15,liber:+8,aprov:-18,estab:-15}},
+      {key:"D", text:"ABORTAR — Sair limpo. Nenhum dado. Nenhuma prova.", effect:"Você sai. O sistema continua. Nada muda. Você vive.", deltas:{saude:0,desig:+5,liber:-5,aprov:+5,estab:+5}}
+    ],
+    news:["Resistência anuncia 'operação final' contra Cura Corp.","Cura Corp. detecta invasão aos servidores centrais.","Governos em alerta máximo. Ruas se enchem."]
+  }
+];
+
+// ──────────────────────────────────────────────
+// RANDOM QUEUE
+// ──────────────────────────────────────────────
+function buildQueue() {
+  const shuffled = [...ALL_CASES].sort(() => Math.random() - 0.5);
+  S.queue = shuffled.slice(0, TOTAL_CASES);
+}
+
+// ──────────────────────────────────────────────
+// GAME FLOW
+// ──────────────────────────────────────────────
+function startGame() {
+  initAudio();
+  buildQueue();
+  Object.assign(S, {saude:60,desig:40,liber:75,aprov:55,estab:70,done:0,history:[]});
+  updateBars();
+  buildProgressDots();
+  document.getElementById('s-intro').classList.remove('active');
+  document.getElementById('s-game').classList.add('active');
+  loadCase();
+}
+
+function restartGame() {
+  document.getElementById('s-ending').classList.remove('active');
+  startGame();
+}
+
+function loadCase() {
+  if (S.done >= TOTAL_CASES) { showEnding(); return; }
+  const c = S.queue[S.done];
+  updateProgressDots();
+  updateDate(S.done);
+  rotateNews(c);
+
+  const area = document.getElementById('content');
+  area.innerHTML = `
+    <div class="case-card">
+      <div class="case-head">
+        <span>PROCESSO: <span class="case-id-tag">${c.id}</span></span>
+        <span>CASO ${S.done+1} DE ${TOTAL_CASES}</span>
+        <span class="case-type-badge badge-${c.type}">${c.typeLabel}</span>
+      </div>
+      <div class="case-body">
+        <div class="case-title">${c.title}</div>
+        <div class="case-desc">${c.desc.replace(/\n/g,'<br>')}</div>
+        <hr class="divider">
+        <div class="dilemma-box">
+          <div class="dilemma-label">// DILEMA CENTRAL //</div>
+          <div class="dilemma-text">${c.dilemma}</div>
+        </div>
+        <div class="narr-loading" id="nl">
+          <span>GERANDO ANÁLISE CONTEXTUAL</span>
+          <span class="dots"><span></span><span></span><span></span></span>
+        </div>
+        <div class="narr-box" id="narr-box"></div>
+        <hr class="divider">
+        <div class="choices-area" id="choices-area"></div>
+      </div>
+    </div>
+  `;
+
+  renderChoices(c);
+  generateNarrative(c);
+}
+
+function renderChoices(c) {
+  const area = document.getElementById('choices-area');
+  c.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.innerHTML = `<span class="choice-key">OPÇÃO ${ch.key}</span>${ch.text}<span class="choice-effect">→ ${ch.effect}</span>`;
+    btn.onclick = () => { playClick(); makeChoice(c, ch); };
+    area.appendChild(btn);
+  });
+}
+
+async function makeChoice(c, ch) {
+  // Disable buttons
+  document.querySelectorAll('.choice').forEach(b => b.disabled = true);
+
+  // Apply deltas
+  const d = ch.deltas;
+  S.saude = clamp(S.saude + (d.saude||0));
+  S.desig  = clamp(S.desig  + (d.desig||0));
+  S.liber  = clamp(S.liber  + (d.liber||0));
+  S.aprov  = clamp(S.aprov  + (d.aprov||0));
+  S.estab  = clamp(S.estab  + (d.estab||0));
+  updateBars();
+  adjustAmbientForState();
+  S.history.push(`${c.id}: Opção ${ch.key} — ${ch.text.substring(0,40)}`);
+
+  playConsequence();
+
+  // Build delta pills HTML
+  const labels = {saude:'Saúde',desig:'Desigualdade',liber:'Liberdade',aprov:'Aprovação',estab:'Estabilidade'};
+  const pills = Object.entries(ch.deltas).filter(([,v])=>v!==0).map(([k,v])=>{
+    const cls = v>0?'d-pos':v<0?'d-neg':'d-neu';
+    return `<span class="delta ${cls}">${labels[k]} ${v>0?'+':''}${v}</span>`;
+  }).join('');
+
+  // Consequence card
+  const consec = document.createElement('div');
+  consec.className = 'consec-card';
+  consec.innerHTML = `
+    <div class="consec-head">// IMPACTO REGISTRADO //</div>
+    <div class="consec-text" id="consec-text">
+      <span class="narr-loading"><span>PROCESSANDO CONSEQUÊNCIAS</span><span class="dots"><span></span><span></span><span></span></span></span>
+    </div>
+    <div class="deltas">${pills}</div>
+  `;
+  document.getElementById('content').appendChild(consec);
+  document.getElementById('content').scrollTop = 99999;
+
+  await generateConsequence(c, ch);
+
+  // Next button
+  const isLast = S.done + 1 >= TOTAL_CASES;
+  const btn = document.createElement('button');
+  btn.className = 'btn-next';
+  btn.textContent = isLast ? '▶ VER RESULTADO FINAL' : '▶ PRÓXIMO CASO';
+  btn.onclick = () => { S.done++; loadCase(); };
+  document.getElementById('content').appendChild(btn);
+  document.getElementById('content').scrollTop = 99999;
+}
+
+// ──────────────────────────────────────────────
+// AI CALLS
+// ──────────────────────────────────────────────
+async function generateNarrative(c) {
+  const box = document.getElementById('narr-box');
+  const nl  = document.getElementById('nl');
+  const statStr = stateString();
+  const hist = S.history.length ? `Histórico: ${S.history.slice(-3).join('; ')}` : 'Primeiro caso.';
+
+  const prompt = `Você é o narrador de "Cura Corp.", jogo distópico ambientado em 2089. O jogador é um agente da Resistência infiltrado como analista genético.
+
+Estado atual da sociedade: ${statStr}
+${hist}
+
+Caso: "${c.title}"
+Resumo: ${c.desc.replace(/<[^>]+>/g,'').substring(0,400)}
+
+Escreva 2-4 frases de contexto narrativo. Tom: frio, clínico, perturbador. Mencione tensões sociais relevantes. Nenhum julgamento moral. Em português.`;
+
+  try {
+    const r = await callAPI(prompt);
+    if (nl) nl.style.display = 'none';
+    typeWriter(box, r);
+  } catch {
+    if (nl) nl.style.display = 'none';
+    box.textContent = "Análise contextual indisponível. Dados do caso carregados.";
+  }
+}
+
+async function generateConsequence(c, ch) {
+  const el = document.getElementById('consec-text');
+  const prompt = `Narrador do jogo "Cura Corp.". O analista (infiltrado da Resistência) tomou esta decisão:
+Caso: "${c.title}"
+Escolha: "${ch.text}"
+Efeito descrito: "${ch.effect}"
+Estado após: ${stateString()}
+
+Escreva 2-3 frases curtas sobre as consequências imediatas e uma alusão perturbadora ao futuro próximo. Seco, clínico, sem moral explícita. Em português.`;
+
+  try {
+    const r = await callAPI(prompt);
+    el.innerHTML = '';
+    typeWriter(el, r);
+  } catch {
+    el.textContent = ch.effect + " Os efeitos serão monitorados.";
+  }
+}
+
+async function callAPI(prompt) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-20250514",
+      max_tokens:1000,
+      messages:[{role:"user",content:prompt}]
+    })
+  });
+  const data = await res.json();
+  return data.content?.map(i=>i.text||'').join('') || '';
+}
+
+function typeWriter(el, text, i=0) {
+  if (!el) return;
+  if (i === 0) el.textContent = '';
+  if (i < text.length) {
+    el.textContent += text[i];
+    setTimeout(() => typeWriter(el, text, i+1), 16);
+  }
+}
+
+// ──────────────────────────────────────────────
+// ENDING
+// ──────────────────────────────────────────────
+function showEnding() {
+  playEnding();
+  document.getElementById('s-game').classList.remove('active');
+  document.getElementById('s-ending').classList.add('active');
+
+  const score = calcScore();
+
+  // 5 endings based on composite score + specific conditions
+  const endings = [
+    {
+      min: 72,
+      title: "O MUNDO FOI SALVO",
+      color: "#00ffaa",
+      sub: "— FINAL I: RECONSTRUÇÃO —",
+      text: "Suas decisões dentro da Cura Corp. enfraqueceram o sistema de dentro. A tecnologia genética foi regulamentada por organismos independentes. A desigualdade biológica recuou. Não foi perfeito — nunca será. Mas pela primeira vez em décadas, Naturais e Editados sentaram à mesma mesa para construir algo novo. Você pagou um preço alto por isso. Ninguém saberá seu nome.",
+      mission:"Missão: SUCESSO PARCIAL. A Resistência classifica sua infiltração como o maior avanço estratégico da década. Você desaparece. O mundo muda."
+    },
+    {
+      min: 52,
+      title: "ALGUNS SOBREVIVEM",
+      color: "#00c8ff",
+      sub: "— FINAL II: FRAGMENTAÇÃO CONTROLADA —",
+      text: "O sistema sobreviveu, mas rachado. Comunidades de Naturais criaram zonas autônomas. A Cura Corp. perdeu parte de seu monopólio. Algumas pessoas vivem melhor. Outras não. O equilíbrio é frágil e provisório — como sempre foi. Você fez o que pôde com o que tinha.",
+      mission:"Missão: INCONCLUSIVA. A Resistência obteve dados valiosos. A guerra continua. Você continua."
+    },
+    {
+      min: 38,
+      title: "NADA MUDOU",
+      color: "#ffaa00",
+      sub: "— FINAL III: ESTASE —",
+      text: "O sistema absorveu suas decisões como absorve tudo — sem transformação real. A Cura Corp. continua. A desigualdade continua. A Resistência continua, mais fraca. Você passou meses dentro do sistema e saiu sem cicatriz visível — o que pode ser a pior das notícias. Mudança exige ruptura. Você evitou a ruptura.",
+      mission:"Missão: FRACASSO SILENCIOSO. A Resistência arquiva seu caso. Nenhuma mudança sistêmica registrada."
+    },
+    {
+      min: 22,
+      title: "COLAPSO DO SISTEMA",
+      color: "#ff2255",
+      sub: "— FINAL IV: RUPTURA —",
+      text: "O sistema entrou em colapso — mas colapso não é libertação. Guerras civis em 14 países. Clínicas ilegais sem controle. Crianças nascendo com edições falhas. O vácuo de poder que você criou foi preenchido por quem nunca deveria ter chegado perto do poder. Você destruiu a gaiola. As feras saíram.",
+      mission:"Missão: CATÁSTROFE. A Resistência não esperava isso. Ninguém esperava."
+    },
+    {
+      min: 0,
+      title: "DESORDEM TOTAL",
+      color: "#8855ff",
+      sub: "— FINAL V: EXTINÇÃO DA ORDEM —",
+      text: "Não há mais Cura Corp. Não há mais governos funcionando. Não há mais distinção entre Naturais e Editados — porque não há mais estrutura para sustentar qualquer distinção. O mundo que você conhecia terminou. O que vem depois ninguém sabe. Talvez algo melhor nasça das cinzas. Talvez não. Você não estará aqui para ver.",
+      mission:"Missão: IRRELEVANTE. O conceito de missão perdeu sentido. Boa sorte."
+    }
+  ];
+
+  const ending = endings.find(e => score >= e.min) || endings[endings.length-1];
+
+  document.getElementById('e-title').textContent = ending.title;
+  document.getElementById('e-title').style.color = ending.color;
+  document.getElementById('e-sub').textContent = ending.sub;
+  document.getElementById('e-text').textContent = ending.text;
+  document.getElementById('e-mission').textContent = ending.mission;
+
+  // Score display
+  const scoreFields = [
+    {name:'Saúde',val:S.saude,color:'#00c8ff'},
+    {name:'Desigualdade',val:S.desig,color:'#ff2255'},
+    {name:'Liberdade',val:S.liber,color:'#8855ff'},
+    {name:'Aprovação',val:S.aprov,color:'#00ffaa'},
+    {name:'Estabilidade',val:S.estab,color:'#ffaa00'},
+    {name:'ÍNDICE GLOBAL',val:score,color:ending.color}
+  ];
+  document.getElementById('e-scores').innerHTML = scoreFields.map(f=>`
+    <div class="es-item">
+      <div class="es-name">${f.name}</div>
+      <div class="es-val" style="color:${f.color}">${f.val}</div>
+    </div>
+  `).join('');
+}
+
+// ──────────────────────────────────────────────
+// UI HELPERS
+// ──────────────────────────────────────────────
+function updateBars() {
+  const fields = ['saude','desig','liber','aprov','estab'];
+  fields.forEach(f => {
+    const bar = document.getElementById(`b-${f}`);
+    const val = document.getElementById(`v-${f}`);
+    if (bar) bar.style.width = S[f] + '%';
+    if (val) { val.textContent = S[f]; val.style.color = getColor(f, S[f]); }
+  });
+}
+
+function getColor(field, val) {
+  if (field === 'desig') return val > 60 ? 'var(--red)' : val > 30 ? 'var(--warn)' : 'var(--green)';
+  return val < 25 ? 'var(--red)' : val < 45 ? 'var(--warn)' : 'var(--text)';
+}
+
+function stateString() {
+  return `Saúde:${S.saude} Desigualdade:${S.desig} Liberdade:${S.liber} Aprovação:${S.aprov} Estabilidade:${S.estab}`;
+}
+
+function buildProgressDots() {
+  const c = document.getElementById('prog-dots');
+  c.innerHTML = '';
+  for (let i = 0; i < TOTAL_CASES; i++) {
+    const d = document.createElement('div');
+    d.className = 'prog-dot';
+    d.id = `pd-${i}`;
+    c.appendChild(d);
+  }
+  updateProgressDots();
+}
+
+function updateProgressDots() {
+  document.getElementById('prog-text').textContent = `${S.done}/${TOTAL_CASES}`;
+  for (let i = 0; i < TOTAL_CASES; i++) {
+    const d = document.getElementById(`pd-${i}`);
+    if (!d) continue;
+    d.className = 'prog-dot' + (i < S.done ? ' done' : i === S.done ? ' current' : '');
+  }
+}
+
+const DATES = ['2089.03.14','2089.04.02','2089.05.21','2089.07.08','2089.08.30','2089.10.12','2089.11.28'];
+function updateDate(i) {
+  document.getElementById('tb-date').textContent = DATES[i] || '2089.12.31';
+}
+
+const NEWS_POOL = [
+  "Naturais representam apenas 11% das vagas em universidades de elite.",
+  "'Genosegregação': novo termo entra no dicionário oficial.",
+  "Partido Naturais Primeiro sobe 22% nas pesquisas nacionais.",
+  "Mercado ilegal de genes cresce 400% — OMS em alerta.",
+  "Taxa de depressão entre Editados cresce 28% — médicos investigam.",
+  "Passaporte genético: 3 países já exigem para entrada no território.",
+  "Primeiro 'bairro editado' segregado voluntariamente em Dubai.",
+  "ONU debate: edição genética é direito humano ou violação dele?",
+  "Cura Corp. anuncia lucro de ₢52 bilhões — recorde histórico.",
+  "Rebelião em Zona Natural: 'Não somos inferiores. Somos humanos.'"
+];
+function rotateNews(c) {
+  const feed = document.getElementById('news-feed');
+  const headline = c.news ? c.news[Math.floor(Math.random()*c.news.length)] : NEWS_POOL[Math.floor(Math.random()*NEWS_POOL.length)];
+  feed.textContent = `"${headline}"`;
+}
+</script>
+</body>
+</html>
